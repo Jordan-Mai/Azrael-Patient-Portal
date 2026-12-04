@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="eyebrow">SECURITY OPERATIONS</div>
+<h1>Security Audit Logs</h1>
+
+<p class="muted">
+    Monitor authentication, authorization and administrative events.
+</p>
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <span>Total Events</span>
+        <strong>{{ logs | length }}</strong>
+    </div>
+
+    <div class="stat-card">
+        <span>Successful Events</span>
+        <strong class="text-success">
+            {{ logs | selectattr('result', 'equalto', 'SUCCESS') | list | length }}
+        </strong>
+    </div>
+
+    <div class="stat-card">
+        <span>Denied Events</span>
+        <strong class="text-danger">
+            {{ logs | selectattr('result', 'equalto', 'DENIED') | list | length }}
+        </strong>
+    </div>
+
+</div>
+
+<section class="panel">
+
+    <div class="panel-heading">
+        <h2>Event History</h2>
+        <a class="btn btn-outline" href="{{ url_for('logs') }}">
+            Refresh Logs
+        </a>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Event ID</th>
+                    <th>Timestamp (UTC)</th>
+                    <th>Employee</th>
+                    <th>Action</th>
+                    <th>Record ID</th>
+                    <th>Result</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td>#{{ log['id'] }}</td>
+                    <td class="timestamp">{{ log['timestamp'] }}</td>
+                    <td>{{ log['username'] or 'Unknown' }}</td>
+                    <td>{{ log['action'] }}</td>
+                    <td>{{ log['record_id'] or '—' }}</td>
+                    <td>
+                        {% if log['result'] == 'SUCCESS' %}
+                            <span class="badge badge-success">SUCCESS</span>
+                        {% else %}
+                            <span class="badge badge-danger">DENIED</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6">No security events recorded.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+<div class="alert alert-info">
+    Audit logs are restricted to authorized security personnel.
+    Medical notes and passwords are not included in event records.
+</div>
+
+{% endblock %}

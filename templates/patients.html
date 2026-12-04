@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="eyebrow">CLINICAL SERVICES</div>
+<h1>Patient Records</h1>
+
+{% if selected %}
+
+    <p class="muted">Confidential medical information</p>
+
+    <a class="back-link" href="{{ url_for('patients') }}">
+        &larr; Back to Patient Directory
+    </a>
+
+    <section class="panel">
+        <div class="panel-heading">
+            <h2>{{ selected['name'] }}</h2>
+            <span class="badge badge-success">Authorized Access</span>
+        </div>
+
+        <div class="record-grid">
+            <div class="record-field">
+                <span>Patient ID</span>
+                <strong>#{{ selected['id'] }}</strong>
+            </div>
+
+            <div class="record-field">
+                <span>Blood Type</span>
+                <strong>{{ selected['blood_type'] }}</strong>
+            </div>
+
+            <div class="record-field">
+                <span>Assigned Physician</span>
+                <strong>{{ g.user['username'] }}</strong>
+            </div>
+        </div>
+
+        <h3>Medical Notes</h3>
+
+        <div class="medical-notes">
+            {{ selected['medical_notes'] }}
+        </div>
+
+        <p class="security-notice">
+            Access to this record has been recorded in the audit log.
+        </p>
+    </section>
+
+{% else %}
+
+    {% if g.user['role'] == 'physician' %}
+        <p class="muted">View patients assigned to your account.</p>
+    {% else %}
+        <p class="muted">
+            Patient directory. Medical record access is restricted.
+        </p>
+    {% endif %}
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <span>Available Patients</span>
+            <strong>{{ patients | length }}</strong>
+        </div>
+
+        <div class="stat-card">
+            <span>Account Status</span>
+            <strong class="text-success">Active</strong>
+        </div>
+
+        <div class="stat-card">
+            <span>Access Level</span>
+            <strong class="stat-small">
+                {{ g.user['role'] | title }}
+            </strong>
+        </div>
+    </div>
+
+    <section class="panel">
+        <h2>Patient Directory</h2>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Patient ID</th>
+                        <th>Patient Name</th>
+                        <th>Medical Record</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for patient in patients %}
+                    <tr>
+                        <td>#{{ patient['id'] }}</td>
+                        <td>{{ patient['name'] }}</td>
+                        <td>
+                            {% if g.user['role'] == 'physician' %}
+                                <a class="btn btn-primary btn-small"
+                                   href="{{ url_for('patient_record',
+                                           patient_id=patient['id']) }}">
+                                    View Record
+                                </a>
+                            {% else %}
+                                <span class="badge badge-neutral">
+                                    Restricted
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3">No patients available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="eyebrow">IDENTITY & ACCESS MANAGEMENT</div>
+<h1>Employee Administration</h1>
+
+<p class="muted">
+    Manage employee access and enforce account revocation.
+</p>
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <span>Total Employees</span>
+        <strong>{{ users | length }}</strong>
+    </div>
+
+    <div class="stat-card">
+        <span>Active Accounts</span>
+        <strong class="text-success">
+            {{ users | selectattr('active', 'equalto', 1) | list | length }}
+        </strong>
+    </div>
+
+    <div class="stat-card">
+        <span>Revoked Accounts</span>
+        <strong class="text-danger">
+            {{ users | selectattr('active', 'equalto', 0) | list | length }}
+        </strong>
+    </div>
+
+</div>
+
+<section class="panel">
+
+    <h2>Employee Accounts</h2>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Employee ID</th>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Access Control</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>#{{ user['id'] }}</td>
+                    <td>{{ user['username'] }}</td>
+                    <td>
+                        {{ user['role'] | replace('_', ' ') | title }}
+                    </td>
+
+                    <td>
+                        {% if user['active'] %}
+                            <span class="badge badge-success">Active</span>
+                        {% else %}
+                            <span class="badge badge-danger">Revoked</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if user['id'] != g.user['id'] %}
+
+                        <form method="POST"
+                              action="{{ url_for('toggle_user',
+                                      user_id=user['id']) }}"
+                              onsubmit="return confirm('Confirm employee access change?');">
+
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ session['csrf_token'] }}">
+
+                            {% if user['active'] %}
+                                <button class="btn btn-danger btn-small">
+                                    Revoke Access
+                                </button>
+                            {% else %}
+                                <button class="btn btn-success btn-small">
+                                    Restore Access
+                                </button>
+                            {% endif %}
+
+                        </form>
+
+                        {% else %}
+                            <span class="muted">Current User</span>
+                        {% endif %}
+                    </td>
+
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+<div class="alert alert-info">
+    <strong>Security Policy:</strong>
+    Revoked employees are denied subsequent protected requests,
+    including requests made from existing authenticated sessions.
+    Administrative access changes are recorded in the audit log.
+</div>
+
+{% endblock %}

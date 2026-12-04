@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="login-wrapper">
+    <div class="login-card">
+
+        <div class="eyebrow">EMPLOYEE ACCESS</div>
+        <h1>Employee Sign In</h1>
+        <p class="muted">
+            Access the secure patient management system.
+        </p>
+
+        {% if error %}
+            <div class="alert alert-danger" role="alert">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('login') }}">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ session['csrf_token'] }}">
+
+            <label for="username">Username</label>
+            <input type="text"
+                   id="username"
+                   name="username"
+                   placeholder="Enter username"
+                   autocomplete="username"
+                   required>
+
+            <label for="password">Password</label>
+            <input type="password"
+                   id="password"
+                   name="password"
+                   placeholder="Enter password"
+                   autocomplete="current-password"
+                   required>
+
+            <button type="submit" class="btn btn-primary full-width">
+                Sign In
+            </button>
+
+        </form>
+
+        <p class="security-notice">
+            Authorized personnel only.
+            Access attempts are monitored and recorded.
+        </p>
+
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Azrael Patient Portal</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="navbar">
+    <a class="brand" href="{{ url_for('home') }}">
+        <span class="brand-icon">+</span>
+        <div>
+            AZRAEL
+            <small>Patient Portal</small>
+        </div>
+    </a>
+
+    {% if g.user and g.user['active'] %}
+    <nav>
+        {% if g.user['role'] in ['physician', 'receptionist'] %}
+            <a href="{{ url_for('patients') }}">Patients</a>
+        {% elif g.user['role'] == 'administrator' %}
+            <a href="{{ url_for('admin') }}">Administration</a>
+        {% elif g.user['role'] == 'security_analyst' %}
+            <a href="{{ url_for('logs') }}">Audit Logs</a>
+        {% endif %}
+    </nav>
+
+    <div class="account">
+        <div>
+            <strong>{{ g.user['username'] }}</strong>
+            <small>
+                {{ g.user['role'] | replace('_', ' ') | title }}
+            </small>
+        </div>
+
+        <form method="POST" action="{{ url_for('logout') }}">
+            <input type="hidden" name="csrf_token"
+                   value="{{ session['csrf_token'] }}">
+            <button class="btn btn-outline">Sign Out</button>
+        </form>
+    </div>
+    {% endif %}
+</header>
+
+<main class="container">
+    {% if error_message %}
+        <section class="error-panel">
+            <div class="error-code">403</div>
+            <h1>Access Denied</h1>
+            <p>You do not have permission to access this resource.</p>
+            <p>Contact your system administrator if you believe
+               this decision was made in error.</p>
+            <a class="btn btn-primary" href="{{ url_for('home') }}">
+                Return to Portal
+            </a>
+        </section>
+    {% else %}
+        {% block content %}{% endblock %}
+    {% endif %}
+</main>
+
+<footer>
+    Azrael Patient Portal &bull; Educational Prototype
+    &bull; Synthetic Patient Data Only
+</footer>
+
+</body>
+</html>
